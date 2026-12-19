@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Painel minimalista com oito APIs públicas organizadas em grupos: clima, cotações, feriados, estados, Pokémon, GitHub, conselhos e cachorros.">
+  <title>Painel Público — 8 APIs em uma página</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%23ce7f20'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='5'%20fill='%23eedfc7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap">
+      <div class="topo-linha">
+        <p class="marca">Painel público</p>
+        <div class="topo-acoes">
+          <p class="selo numero">8 APIs · 1 biblioteca</p>
+          <button type="button" id="btn-tema" class="btn tema" aria-pressed="false" aria-label="Ativar modo escuro">
+            <span aria-hidden="true">◐</span> <span class="tema-texto">Escuro</span>
+          </button>
+        </div>
+      </div>
+      <h1><span>Em uma página só.</span></h1>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- Grupo 1: consultas do cotidiano -->
+    <section class="grupo" aria-labelledby="grupo-consultas">
+      <header class="grupo-head">
+        <div>
+          <h2 id="grupo-consultas">Consultas do dia a dia</h2>
+          <p>Clima, mercado e calendário em um só lugar.</p>
+        </div>
+        <span class="grupo-numero numero">04 APIs</span>
+      </header>
+
+      <div class="grupo-cards">
+
+        <!-- Clima -->
+        <section class="card" aria-labelledby="titulo-clima">
+          <header class="card-head">
+            <div>
+              <h3 id="titulo-clima">Clima</h3>
+              <p class="dica">Selecione o estado e depois a cidade.</p>
+            </div>
+            <span class="fonte">Open-Meteo</span>
+          </header>
+          <div class="clima-controles">
+            <div class="campo">
+              <label class="rotulo" for="clima-estado">Estado</label>
+              <select id="clima-estado">
+                <option value="">Carregando estados…</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label class="rotulo" for="clima-cidade">Cidade</label>
+              <select id="clima-cidade" disabled>
+                <option value="">Escolha um estado primeiro</option>
+              </select>
+            </div>
+          </div>
+          <p id="clima-local" class="clima-local numero" aria-live="polite"></p>
+          <div id="clima" class="clima" aria-live="polite">
+            <p class="status">Carregando…</p>
+          </div>
+        </section>
+
+        <!-- Cotações -->
+        <section class="card" aria-labelledby="titulo-cotacoes">
+          <header class="card-head">
+            <div>
+              <h3 id="titulo-cotacoes">Cotações</h3>
+              <p class="dica">Dólar, libra e bitcoin em reais.</p>
+            </div>
+            <span class="fonte">AwesomeAPI</span>
+          </header>
+          <div id="cotacoes" aria-live="polite">
+            <p class="status">Carregando…</p>
+          </div>
+          <div class="grafico">
+            <canvas id="grafico-cotacoes" role="img" aria-label="Gráfico de barras com as cotações"></canvas>
+          </div>
+        </section>
+
+        <!-- Feriados -->
+        <section class="card" aria-labelledby="titulo-feriados">
+          <header class="card-head">
+            <div>
+              <h3 id="titulo-feriados">Feriados</h3>
+              <p class="dica">Calendário nacional de 2026.</p>
+            </div>
+            <span class="fonte">BrasilAPI</span>
+          </header>
+          <div id="feriados" aria-live="polite">
+            <p class="status">Carregando…</p>
+          </div>
+        </section>
+
+        <!-- Estados -->
+        <section class="card" aria-labelledby="titulo-estados">
+          <header class="card-head">
+            <div>
+              <h3 id="titulo-estados">Estados</h3>
+              <p class="dica">As 27 unidades federativas e suas capitais.</p>
+            </div>
+            <span class="fonte">BrasilAPI</span>
+          </header>
+          <div id="estados" class="estados">
+            <label class="rotulo" for="estado">Selecione um estado</label>
+            <select id="estado" disabled>
+              <option value="">Selecione um estado…</option>
+            </select>
+            <div id="estado-info" class="estado-info" aria-live="polite"></div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- Grupo 2: exploração e curiosidades -->
+    <section class="grupo" aria-labelledby="grupo-descobertas">
+      <header class="grupo-head">
+        <div>
+          <h2 id="grupo-descobertas">Explore e descubra</h2>
+          <p>Personagens, perfis e um pouco de inspiração.</p>
+        </div>
+        <span class="grupo-numero numero">04 APIs</span>
+      </header>
+
+      <div class="grupo-cards">
+
+        <!-- Pokémon -->
+        <section class="card" aria-labelledby="titulo-pokemon">
+          <header class="card-head">
+            <div>
+              <h3 id="titulo-pokemon">Pokémon</h3>
+              <p class="dica">Busque por nome, número ou tipo.</p>
+            </div>
+            <span class="fonte">PokéAPI</span>
+          </header>
+          <form id="form-pokemon" class="busca" role="search" aria-label="Buscar Pokémon">
+            <label class="sr-only" for="poke-busca">Nome ou número do Pokémon</label>
+            <input id="poke-busca" type="search" placeholder="Ex.: pikachu ou 25" autocomplete="off">
+            <button type="submit" class="btn">Buscar</button>
+            <button type="button" id="poke-aleatorio" class="btn secundario">Aleatório</button>
+          </form>
+          <div class="poke-filtros">
+            <div class="campo">
+              <label class="rotulo" for="poke-tipo">Tipo</label>
+              <select id="poke-tipo">
+                <option value="">Todos os tipos</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label class="rotulo" for="poke-lista">Pokémon do tipo</label>
+              <select id="poke-lista" disabled>
+                <option value="">Escolha um tipo primeiro</option>
+              </select>
+            </div>
+          </div>
+          <p id="poke-contagem" class="poke-contagem numero" aria-live="polite"></p>
+          <div id="pokemon" class="pokemon" aria-live="polite">
+            <p class="status">Carregando…</p>
+          </div>
+        </section>
+
+        <!-- GitHub -->
+        <section class="card" aria-labelledby="titulo-github">
+          <header class="card-head">
+            <div>
+              <h3 id="titulo-github">GitHub</h3>
+              <p class="dica">Busque um perfil público pelo nome de usuário.</p>
+            </div>
+            <span class="fonte">GitHub API</span>
+          </header>
+          <form id="form-github" class="busca" role="search" aria-label="Buscar usuário no GitHub">
+            <label class="sr-only" for="github-usuario">Usuário do GitHub</label>
+            <input id="github-usuario" type="search" value="octocat" placeholder="Ex.: octocat" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+            <button type="submit" class="btn">Buscar</button>
+          </form>
+          <div id="github" class="github" aria-live="polite">
+            <p class="status">Carregando…</p>
+          </div>
+        </section>
+
+        <!-- Conselho -->
+        <section class="card" aria-labelledby="titulo-conselho">
+          <header class="card-head">
+            <div>
+              <h3 id="titulo-conselho">Conselho</h3>
+              <p class="dica">Uma frase aleatória para o seu dia, em português.</p>
+            </div>
+            <span class="fonte">Ferramentas da Web</span>
+          </header>
+          <div id="conselho" class="conselho" aria-live="polite">
+            <p class="status">Carregando…</p>
+          </div>
+          <button type="button" id="btn-conselho" class="btn btn-bloco">Outro conselho</button>
+        </section>
+
+        <!-- Cachorros -->
+        <section class="card" aria-labelledby="titulo-cachorros">
+          <header class="card-head">
+            <div>
+              <h3 id="titulo-cachorros">Cachorros</h3>
+              <p class="dica">Uma foto aleatória para alegrar o seu dia.</p>
+            </div>
+            <span class="fonte">Dog CEO</span>
+          </header>
+          <div id="cachorro" class="cachorro" aria-live="polite">
+            <p class="status">Carregando…</p>
+          </div>
+          <button type="button" id="btn-cachorro" class="btn btn-bloco">Trocar cachorro</button>
+        </section>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <div class="wrap">
+      <p>Feito com HTML, CSS e JavaScript puro.</p>
+    </div>
+  </footer>
+</body>
+</html>
