@@ -1,50 +1,61 @@
-# Meu painel de APIs
+# Painel de APIs
 
-Eu fiz uma página única com 8 APIs públicas, tudo em português. A ideia foi reunir coisas diferentes — clima, cotações, feriados, estados, Pokémon, perfis do GitHub, conselhos e fotos de cachorro — em um painel simples, que funcione bem no computador e também no celular.
+Página única com 8 APIs públicas em português. O projeto reúne informações diferentes — clima, cotações, feriados, estados, Pokémon, perfis do GitHub, conselhos e fotos de cachorro — em um painel simples, responsivo para computador e celular.
 
-## O que tem no projeto
+## Estrutura do projeto
 
-- `index.html` — é onde eu montei a estrutura da página, com `header`, `main`, `section` e `footer`.
-- `style.css` — aqui eu cuidei das cores, do layout em Grid, do modo escuro e da responsividade.
-- `script.js` — é onde eu fiz as buscas nas APIs, o cache, o gráfico e os eventos dos botões.
-- `README.md` — este arquivo, que eu escrevi para explicar o meu trabalho.
+- `index.html` — estrutura da página, com `header`, `main`, `section` e `footer`.
+- `style.css` — cores, layout em Grid, modo escuro e responsividade.
+- `script.js` — consumo das APIs, cache, gráfico e eventos dos botões.
+- `README.md` — documentação do projeto.
 
-## Como eu rodei
+## Como executar
 
-Como é um site estático, não tem build e não precisa instalar nada. Eu só abri o `index.html` no navegador para testar. Para publicar, vou subir a pasta na Vercel como projeto estático, com `Framework Preset: Other`, comando de build vazio e saída na raiz. Não precisei criar `vercel.json`.
+Como é um site estático, não há etapa de build nem dependências para instalar. Basta abrir o `index.html` no navegador para testar.
 
-O projeto precisa de internet para buscar as APIs e para carregar o Chart.js pelo CDN. Se o CDN não carregar, o gráfico fica escondido, mas os valores das cotações continuam aparecendo normalmente.
+Para publicar na Vercel como projeto estático:
+- **Framework Preset:** Other
+- **Build Command:** vazio
+- **Output Directory:** raiz do projeto
 
-Também deixei o projeto no GitHub, no repositório.
+Não é necessário criar `vercel.json`.
 
-## As APIs que eu usei
+O projeto precisa de internet para consultar as APIs e carregar o Chart.js pelo CDN. Se o CDN não carregar, o gráfico fica oculto, mas os valores das cotações continuam sendo exibidos normalmente.
 
-| Card | De onde vem | O que eu mostro |
+## APIs utilizadas
+
+| Card | Fonte | O que é exibido |
 | --- | --- | --- |
-| Clima | Open-Meteo + IBGE | Temperatura e vento da cidade escolhida. |
+| Clima | Open-Meteo + IBGE | Temperatura e vento da cidade selecionada. |
 | Cotações | AwesomeAPI | Dólar, libra e bitcoin em reais. |
 | Feriados | BrasilAPI | Feriados nacionais de 2026. |
 | Estados | BrasilAPI | As 27 unidades federativas e suas capitais. |
-| Pokémon | PokéAPI | Busca por nome ou número, tipos, atributos e descrição. |
+| Pokémon | PokéAPI | Busca por nome ou número, tipos, atributos e descrição em português. |
 | GitHub | GitHub API | Perfil público, repositórios e seguidores. |
 | Conselho | Ferramentas da Web | Uma frase aleatória em português. |
 | Cachorros | Dog CEO | Uma foto aleatória de cachorro. |
 
-## Como eu fiz
+## Funcionamento
 
-Eu criei uma única função para buscar os dados, a `buscarDados(url, alvo, minutos)`. Ela usa `async/await` e `try...catch`. Enquanto a resposta não chega, aparece um “Carregando…” com um spinner; se alguma coisa der errado, aparece uma mensagem avisando, sem quebrar a página.
+A função `buscarDados(url, alvo, minutos)` centraliza as requisições, usando `async/await` e `try...catch`. Durante o carregamento, é exibido o estado “Carregando…” com spinner; em caso de erro, uma mensagem é mostrada sem quebrar a página.
 
-Para não ficar chamando a mesma API toda hora, eu guardei as respostas no `localStorage` com uma validade: clima por 10 minutos, cotações por 5 minutos, Pokémon, feriados e estados por 24 horas e GitHub por 30 minutos. O conselho e a foto do cachorro eu deixei sem cache, porque a ideia é sempre trocar quando eu clicar no botão.
+Para reduzir chamadas repetidas, as respostas são armazenadas no `localStorage` com validade:
+- Clima: 10 minutos
+- Cotações: 5 minutos
+- Pokémon, feriados e estados: 24 horas
+- GitHub: 30 minutos
 
-O botão do modo escuro fica salvo no `localStorage`, então quando eu recarregar a página ela continua no tema que eu escolhi.
+Conselho e foto de cachorro não usam cache, para que o conteúdo mude a cada clique.
 
-No gráfico das cotações eu usei Chart.js. Coloquei dólar, libra e bitcoin. Como o bitcoin tem um valor muito maior que as outras moedas, eu usei dois eixos: um à esquerda para as moedas em reais e outro à direita para o bitcoin em milhares de reais. Dessa forma dá para comparar as três barras sem o gráfico ficar "torto".
+O modo escuro é salvo no `localStorage`, mantendo a preferência ao recarregar a página.
 
-## Cuidados que eu tive
+O gráfico de cotações usa Chart.js com dólar, libra e bitcoin. Como o bitcoin possui valor muito maior que as demais moedas, o gráfico usa dois eixos: um à esquerda para moedas em reais e outro à direita para bitcoin em milhares de reais, evitando distorção visual.
 
-- Separei estrutura, estilo e lógica em arquivos diferentes.
-- Deixei o código indentado e com comentários curtos para explicar cada parte.
-- Organizei os 8 cards em dois grupos de 4, usando CSS Grid: duas colunas no desktop e uma coluna no celular.
-- Usei Flexbox para alinhar os cabeçalhos, os filtros, os botões e as listas sem estourar em telas pequenas.
-- Coloquei `aria-live` nos resultados, texto alternativo nas imagens e foco visível nos controles.
-- Testei em vários tamanhos de tela para garantir que nada saísse para fora da página.
+## Cuidados adotados
+
+- Separação de estrutura, estilo e lógica em arquivos diferentes.
+- Código indentado e com comentários curtos para facilitar a manutenção.
+- Organização dos 8 cards em dois grupos de 4 com CSS Grid (duas colunas no desktop e uma no celular).
+- Uso de Flexbox para alinhar cabeçalhos, filtros, botões e listas sem quebra de layout em telas pequenas.
+- Uso de `aria-live` nos resultados, texto alternativo nas imagens e foco visível nos controles.
+- Layout adaptado para diferentes tamanhos de tela para evitar overflow horizontal.

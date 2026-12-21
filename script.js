@@ -223,33 +223,96 @@ const DESCRICOES = {
 
 const nomePokemon = (nome) => capitalizar(nome.replace(/-/g, " "));
 
+let pokemonReq = 0;
+
+async function traduzirParaPortugues(texto) {
+  const original = texto.replace(/\s+/g, " ").trim();
+  if (!original) return "Descrição indisponível em português.";
+
+  const chave = `poke:pt:${original}`;
+  try {
+    const salvo = localStorage.getItem(chave);
+    if (salvo) return salvo;
+  } catch {}
+
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(original)}&langpair=en|pt-br`;
+    const resposta = await fetch(url);
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    const dados = await resposta.json();
+    const traduzido = dados?.responseData?.translatedText?.trim();
+
+    // Evita usar respostas vazias ou ecoadas incorretamente quando o serviço falha.
+    if (traduzido && dados?.responseStatus === 200) {
+      try {
+        localStorage.setItem(chave, traduzido);
+      } catch {}
+      return traduzido;
+    }
+  } catch {}
+
+  return "Descrição indisponível em português no momento.";
+}
+
 async function carregarPokemon(termo) {
+  const req = ++pokemonReq;
   const alvo = $("#pokemon");
   const dados = await buscarDados(
     `https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(termo)}`,
     alvo,
     24 * 60
   );
-  if (!dados) return;
+  if (!dados || req !== pokemonReq) return;
 
   const nome = nomePokemon(dados.name);
   const descricaoLocal = DESCRICOES[dados.id];
-  const especie = descricaoLocal ? null : await buscarDados(
-    dados.species?.url || `https://pokeapi.co/api/v2/pokemon-species/${dados.id}`,
-    alvo,
-    24 * 60
-  );
+  let especie = null;
+  if (!descricaoLocal) {
+    especie = await buscarDados(
+      dados.species?.url || `https://pokeapi.co/api/v2/pokemon-species/${dados.id}`,
+      alvo,
+      24 * 60
+    );
+    if (!especie || req !== pokemonReq) return;
+  } else if (req !== pokemonReq) {
+    return;
+  }
   const arte =
     dados.sprites.other["official-artwork"].front_default || dados.sprites.front_default;
   const tipos = dados.types
     .map(({ type }) => `<li class="tag">${escapar(TIPOS[type.name] || type.name)}</li>`)
     .join("");
 
-  const descricao = descricaoLocal || (() => {
-    const texto = especie?.flavor_text_entries?.find((e) => e.language.name === "pt") ||
-      especie?.flavor_text_entries?.find((e) => e.language.name === "en");
-    return texto ? texto.flavor_text.replace(/\f/g, " ").replace(/\s+/g, " ").trim() : "Sem descrição disponível.";
-  })();
+  let descricao = descricaoLocal;
+  if (!descricao) {
+    const textoPt = especie?.flavor_text_entries?.find((e) => e.language.name === "pt" || e.language.name === "pt-br");
+    const textoEn = especie?.flavor_text_entries?.find((e) => e.language.name === "en");
+    const fonte = textoPt || textoEn;
+    const textoLimpo = fonte
+      ? fonte.flavor_text.replace(/\f/g, " ").replace(/\s+/g, " ").trim()
+      : "";
+
+    if (textoPt) {
+      descricao = textoLimpo;
+    } else if (textoEn) {
+      // A PokéAPI não traz flavor text em português para a maioria dos Pokémon.
+      // Traduzimos o texto em inglês para manter a aba sempre em português.
+      alvo.innerHTML = `
+        <article class="poke">
+          <img src="${escapar(arte)}" alt="Arte oficial de ${escapar(nome)}" width="140" height="140">
+          <div class="poke-info">
+            <p class="poke-id numero">#${String(dados.id).padStart(3, "0")}</p>
+            <h3>${escapar(nome)}</h3>
+            <ul class="tags" aria-label="Tipos">${tipos}</ul>
+            <p class="poke-desc">Traduzindo descrição para português…</p>
+          </div>
+        </article>`;
+      descricao = await traduzirParaPortugues(textoLimpo);
+      if (req !== pokemonReq) return;
+    } else {
+      descricao = "Descrição indisponível em português.";
+    }
+  }
 
   const status = TIPOS_STATUS.map((chave) => {
     const valor = dados.stats.find((s) => s.stat.name === chave)?.base_stat ?? 0;
@@ -304,13 +367,29 @@ async function carregarListaPokemon(tipo) {
 
 async function carregarTiposPokemon() {
   const select = $("#poke-tipo");
-  const dados = await buscarDados("https://pokeapi.co/api/v2/type", select, 24 * 60);
-  if (!dados) return;
+  select.innerHTML = '<option value="">Carregando tipos…</option>';
+  select.disabled = true;
 
-  select.innerHTML = `<option value="">Todos os tipos</option>
-    ${dados.results.filter((t) => !["stellar", "unknown"].includes(t.name))
-      .map((t) => `<option value="${t.name}">${escapar(TIPOS[t.name] || capitalizar(t.name))}</option>`)
-      .join("")}`;
+  try {
+    const url = "https://pokeapi.co/api/v2/type";
+    let dados = lerCache(url);
+    if (!dados) {
+      const resposta = await fetch(url);
+      if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+      dados = await resposta.json();
+      gravarCache(url, dados);
+    }
+
+    select.innerHTML = `<option value="">Todos os tipos</option>
+      ${dados.results
+        .filter((t) => !["stellar", "unknown"].includes(t.name))
+        .map((t) => `<option value="${t.name}">${escapar(TIPOS[t.name] || capitalizar(t.name))}</option>`)
+        .join("")}`;
+    select.disabled = false;
+  } catch {
+    select.innerHTML = '<option value="">Não foi possível carregar os tipos</option>';
+    select.disabled = false;
+  }
 }
 
 /* Gráfico de cotações: eixos separados para moedas e bitcoin */
