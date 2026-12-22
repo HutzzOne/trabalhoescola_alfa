@@ -13,16 +13,7 @@ Página única com 8 APIs públicas em português. O projeto reúne informaçõe
 
 ## Como executar
 
-Como é um site estático, não há etapa de build nem dependências para instalar. Basta abrir o `index.html` no navegador para testar.
-
-Para publicar na Vercel como projeto estático:
-- **Framework Preset:** Other
-- **Build Command:** vazio
-- **Output Directory:** raiz do projeto
-
-Não é necessário criar `vercel.json`.
-
-O projeto precisa de internet para consultar as APIs e carregar o Chart.js pelo CDN. Se o CDN não carregar, o gráfico fica oculto, mas os valores das cotações continuam sendo exibidos normalmente.
+Abra https://trabalhoescolaalfa.vercel.app/
 
 ## APIs utilizadas
 
