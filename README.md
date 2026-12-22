@@ -1,4 +1,6 @@
 # Painel de APIs
+<img width="1910" height="883" alt="deskwhite" src="https://github.com/user-attachments/assets/1e8ba4ea-8ca7-4a51-bff7-4741c23fe178" />
+<img width="1910" height="883" alt="deskdark" src="https://github.com/user-attachments/assets/20a5ff80-c14e-4ff8-b88e-b465e79242fc" />
 
 Página única com 8 APIs públicas em português. O projeto reúne informações diferentes — clima, cotações, feriados, estados, Pokémon, perfis do GitHub, conselhos e fotos de cachorro — em um painel simples, responsivo para computador e celular.
 
